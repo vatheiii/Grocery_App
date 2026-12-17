@@ -30,7 +30,7 @@ class _GroceryFormState extends State<GroceryForm> {
 
   void addQuantity(String newValue) {
     setState(() {
-      quantity = int.parse(newValue) ?? 0;
+      quantity = int.tryParse(newValue) ?? 0;
     });
   }
 
