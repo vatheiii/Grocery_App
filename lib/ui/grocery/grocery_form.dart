@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:grocery_project/models/grocery.dart';
+import '../../models/grocery.dart';
 
 class GroceryForm extends StatefulWidget {
   const GroceryForm({super.key});
@@ -13,7 +13,7 @@ class _GroceryFormState extends State<GroceryForm> {
   String itenName = "";
   int quantity = 0;
 
-  late GroceryCategory selectedGroceryCategory;
+  GroceryCategory? selectedGroceryCategory;
   bool get showMessage => itenName.isNotEmpty;
   bool get isValueValid => itenName.length >= 5 && itenName.contains("ronan");
 
@@ -51,15 +51,17 @@ class _GroceryFormState extends State<GroceryForm> {
     // TODO Task 2.4 :
     //  1 - Create a grocery with the name, quantity and category
     //  2 - Send it back to the GroceryScreen and close the form
-    if (isFormValid == false) {
-      final newGrocery = Grocery(
-          name: itenName,
-          quantity: quantity,
-          category: selectedGroceryCategory
-          );
+    if (isFormValid == false) return;
+    final category = selectedGroceryCategory;
 
-      Navigator.pop(context);
-    }
+    if (category == null) return;
+    final newGrocery = Grocery(
+      name: itenName,
+      quantity: quantity,
+      category: category,
+    );
+
+    Navigator.pop<Grocery>(context,newGrocery);
   }
 
   void onCancel() {
@@ -80,46 +82,46 @@ class _GroceryFormState extends State<GroceryForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text("Add a new item", style: TextStyle(fontSize: 20)),
+          const Text("Add a new item", style: TextStyle(fontSize: 20)),
           TextField(
-            decoration: InputDecoration(label: Text("Title")),
+            decoration: const InputDecoration(label: Text("Title")),
             onChanged: onNameChanged,
           ),
           if (showMessage)
             Text(messageText, style: TextStyle(color: messageColor)),
 
           // TODO Task 2.1 : add the quantity TextField (digits only) + its message
-          SizedBox(height: 9,),
+          const SizedBox(
+            height: 9,
+          ),
           TextField(
             keyboardType: TextInputType.number,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
             ],
-            decoration: const InputDecoration(
-              label: Text("Quantity")
-            ),
+            decoration: const InputDecoration(label: Text("Quantity")),
             onChanged: addQuantity,
           ),
-          if(isValueValid)
-            Text(quantityMessage,
-            style: TextStyle(
-              color: messageColor,
+          if (quantity > 0)
+            Text(
+              quantityMessage,
+              style: TextStyle(
+                color: isQuantityValid ? Colors.green : Colors.red,
+              ),
             ),
-          ),
 
           // TODO Task 2.2 : add the category DropdownButton
           DropdownButton<GroceryCategory>(
             value: selectedGroceryCategory,
             isExpanded: true,
-            items: GroceryCategory.values.map((category){
+            items: GroceryCategory.values.map((category) {
               return DropdownMenuItem<GroceryCategory>(
                 value: category,
                 child: Text(category.label),
               );
             }).toList(),
             onChanged: onSelectCategory,
-
-            ),
+          ),
           Spacer(),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -127,7 +129,9 @@ class _GroceryFormState extends State<GroceryForm> {
               ElevatedButton(onPressed: onCancel, child: Text("Cancel")),
               SizedBox(width: 10),
               // TODO Task 2.3 : disable this button when the form is invalid
-              ElevatedButton(onPressed: isFormValid ? onCreate : null, child: Text("Create")),
+              ElevatedButton(
+                  onPressed: isFormValid ? onCreate : null,
+                  child: Text("Create")),
             ],
           ),
         ],

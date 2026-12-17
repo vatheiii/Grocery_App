@@ -29,7 +29,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
 
     // TODO Part 3 : get the created grocery,
     //   add it using the grocery service and refresh the screen
-    widget.groceryService.addGrocery(await newGrocery);
+    widget.groceryService.addGrocery( newGrocery);
     setState(() {});
   }
 
@@ -53,7 +53,17 @@ class _GroceryScreenState extends State<GroceryScreen> {
           Grocery grocery = widget.groceryService.groceries[index];
 
           // TODO Part 4 : wrap the tile in a Dismissible to remove it on swipe
-          return GroceryTile(grocery: grocery);
+          return Dismissible( 
+            key: ValueKey(grocery.id),
+            direction: DismissDirection.endToStart,
+            onDismissed: (_) => onRemoveGrocery(grocery),
+            background: Container(
+            alignment: Alignment.centerRight, 
+            padding: const EdgeInsets.only(right: 20),
+            color: Colors.red,
+            child: Icon(Icons.delete, color:  Colors.white,),),
+          child: GroceryTile(grocery: grocery),
+          );
         },
       );
     }
